@@ -82,7 +82,7 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, '0.0.0.0', () =>  {
+const server = app.listen(PORT, '0.0.0.0', () =>  {
   console.log(`====================================================`);
   console.log(`✨ DishaSetu Server running on http://localhost:${PORT}`);
   console.log(`✨ Tagline: "Right Opportunity → Right Person → Right Time"`);
@@ -91,3 +91,7 @@ app.listen(PORT, '0.0.0.0', () =>  {
   // Start Background Deadline Cron Scheduler
   initDeadlineCron();
 });
+
+// Keep sockets alive longer than Cloudflare/Render proxy idle timeouts to avoid ECONNRESET on POST uploads
+server.keepAliveTimeout = 65000;
+server.headersTimeout = 66000;

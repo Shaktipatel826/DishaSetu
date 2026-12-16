@@ -135,7 +135,7 @@
                 <div style="color: var(--primary-cyan); font-weight: 600; font-size: 0.88rem;" id="proofFileLabel">Click to select Official Notice / Circular / Proof</div>
                 <div style="color: var(--text-muted); font-size: 0.76rem; margin-top: 0.2rem;">PDF, JPG, PNG, WEBP (Max 15MB)</div>
               </div>
-              <input type="file" id="proofFileInput" name="verificationImage" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display: none;" required onchange="updateProofPreview(this)">
+              <input type="file" id="proofFileInput" name="verificationImage" accept=".pdf,.jpg,.jpeg,.png,.webp" style="display: none;" onchange="updateProofPreview(this)">
               <div id="proofPreviewBox" style="display: none; margin-top: 0.5rem; text-align: center;"></div>
             </div>
 
@@ -233,11 +233,46 @@
   <script src="js/reminders.js"></script>
   
   <script>
-    // Immediate authentication check
-    (function checkAuth() {
+    const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+    const PROOF_ALLOWED_EXTS = ['.pdf', '.jpg', '.jpeg', '.png', '.webp'];
+    const BANNER_ALLOWED_EXTS = ['.jpg', '.jpeg', '.png', '.webp'];
+
+    function showSubmissionAlert(message, isSuccess = false) {
+      const alertBox = document.getElementById('alert-box');
+      alertBox.style.display = 'block';
+      if (isSuccess) {
+        alertBox.style.background = 'rgba(34, 197, 94, 0.2)';
+        alertBox.style.border = '1px solid #22c55e';
+        alertBox.style.color = '#86efac';
+      } else {
+        alertBox.style.background = 'rgba(239, 68, 68, 0.2)';
+        alertBox.style.border = '1px solid #ef4444';
+        alertBox.style.color = '#fca5a5';
+      }
+      alertBox.innerText = message;
+      alertBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function getFileExtension(filename) {
+      const idx = (filename || '').lastIndexOf('.');
+      return idx >= 0 ? filename.slice(idx).toLowerCase() : '';
+    }
+
+    // Immediate authentication check (local + server cookie check)
+    (async function checkAuth() {
       const storedUser = localStorage.getItem('dishasetu_user');
       if (!storedUser) {
         window.location.replace('login.html');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' });
+        if (res.status === 401) {
+          localStorage.removeItem('dishasetu_user');
+          window.location.replace('login.html');
+        }
+      } catch (_) {
+        // Ignore transient network errors on initial load; preflight check runs again on submit
       }
     })();
 
@@ -290,23 +325,54 @@
 
     document.getElementById('submission-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const alertBox = document.getElementById('alert-box');
       const submitBtn = document.getElementById('submitBtn');
 
       // Check user login state
       const storedUser = localStorage.getItem('dishasetu_user');
       if (!storedUser) {
-        alertBox.style.display = 'block';
-        alertBox.style.background = 'rgba(239, 68, 68, 0.2)';
-        alertBox.style.border = '1px solid #ef4444';
-        alertBox.style.color = '#fca5a5';
-        alertBox.innerText = '⚠️ Please log in first to submit opportunities.';
+        showSubmissionAlert('⚠️ Please log in first to submit opportunities.');
         setTimeout(() => window.location.href = 'login.html', 1500);
         return;
       }
 
+      const proofInput = document.getElementById('proofFileInput');
+      const bannerInput = document.getElementById('bannerFileInput');
+      const proofFile = proofInput.files && proofInput.files[0];
+      const bannerFile = bannerInput.files && bannerInput.files[0];
+
+      if (!proofFile) {
+        showSubmissionAlert('❌ Please select a Verification / Proof document (PDF, JPG, PNG, or WEBP).');
+        return;
+      }
+
+      if (!PROOF_ALLOWED_EXTS.includes(getFileExtension(proofFile.name))) {
+        showSubmissionAlert('❌ Invalid verification proof file type. Please upload PDF, JPG, JPEG, PNG, or WEBP.');
+        return;
+      }
+
+      if (proofFile.size > MAX_FILE_SIZE_BYTES) {
+        showSubmissionAlert(`❌ Verification proof file is too large (${(proofFile.size / 1024 / 1024).toFixed(2)} MB). Maximum allowed size is 15 MB.`);
+        return;
+      }
+
+      if (bannerFile) {
+        if (!BANNER_ALLOWED_EXTS.includes(getFileExtension(bannerFile.name))) {
+          showSubmissionAlert('❌ Invalid banner image type. Please upload JPG, JPEG, PNG, or WEBP.');
+          return;
+        }
+        if (bannerFile.size > MAX_FILE_SIZE_BYTES) {
+          showSubmissionAlert(`❌ Public banner image is too large (${(bannerFile.size / 1024 / 1024).toFixed(2)} MB). Maximum allowed size is 15 MB.`);
+          return;
+        }
+      }
+
       const form = e.target;
       const formData = new FormData(form);
+
+      // Avoid sending empty file field when optional banner is not chosen
+      if (!bannerFile) {
+        formData.delete('publicBannerImage');
+      }
 
       // Append education & state array
       const eduVal = document.getElementById('educationSelect').value;
@@ -315,22 +381,46 @@
       formData.set('state', JSON.stringify([stateVal]));
 
       submitBtn.disabled = true;
-      submitBtn.innerText = '⏳ Uploading proof and submitting...';
+      submitBtn.innerText = '⏳ Verifying session & uploading proof...';
 
       try {
+        // Lightweight preflight wakes idle server and validates auth cookie before streaming file bytes
+        const sessionRes = await fetch('/api/auth/me', {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store'
+        });
+
+        if (sessionRes.status === 401) {
+          localStorage.removeItem('dishasetu_user');
+          showSubmissionAlert('⚠️ Your login session has expired. Redirecting to login...');
+          setTimeout(() => window.location.href = 'login.html', 1500);
+          return;
+        }
+
         const res = await fetch('/api/submissions', {
           method: 'POST',
           body: formData,
           credentials: 'include'
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (_) {
+          data = { success: false, message: `Server returned an unexpected response (HTTP ${res.status}). Please try again.` };
+        }
+
+        if (res.status === 401) {
+          localStorage.removeItem('dishasetu_user');
+          showSubmissionAlert('⚠️ ' + (data.message || 'Your session has expired. Please log in again.'));
+          setTimeout(() => window.location.href = 'login.html', 1500);
+          return;
+        }
+
         if (data.success) {
-          alertBox.style.display = 'block';
-          alertBox.style.background = 'rgba(34, 197, 94, 0.2)';
-          alertBox.style.border = '1px solid #22c55e';
-          alertBox.style.color = '#86efac';
-          alertBox.innerText = '🎉 ' + data.message;
+          showSubmissionAlert('🎉 ' + data.message, true);
           form.reset();
           document.getElementById('proofFileLabel').innerText = 'Click to select Official Notice / Circular / Proof';
           document.getElementById('bannerFileLabel').innerText = 'Click to select Event Poster / Banner Image';
@@ -341,19 +431,16 @@
             window.location.href = 'my-submissions.html';
           }, 2000);
         } else {
-          alertBox.style.display = 'block';
-          alertBox.style.background = 'rgba(239, 68, 68, 0.2)';
-          alertBox.style.border = '1px solid #ef4444';
-          alertBox.style.color = '#fca5a5';
-          alertBox.innerText = '❌ ' + (data.message || 'Submission failed. Please check form inputs.');
+          showSubmissionAlert('❌ ' + (data.message || 'Submission failed. Please check form inputs.'));
         }
       } catch (err) {
         console.error('Submission Error:', err);
-        alertBox.style.display = 'block';
-        alertBox.style.background = 'rgba(239, 68, 68, 0.2)';
-        alertBox.style.border = '1px solid #ef4444';
-        alertBox.style.color = '#fca5a5';
-        alertBox.innerText = '❌ ' + (err.message || 'Error processing upload. Please check network connection and try again.');
+        const isFetchError = err && (err.message === 'Failed to fetch' || err.name === 'TypeError');
+        showSubmissionAlert(
+          '❌ ' + (isFetchError
+            ? 'Upload connection was interrupted (Failed to fetch). Please check your internet connection, re-select your proof/banner file(s), ensure files are under 15 MB, and try again.'
+            : (err.message || 'Error processing upload. Please check network connection and try again.'))
+        );
       } finally {
         submitBtn.disabled = false;
         submitBtn.innerText = '🚀 Submit Opportunity for Verification';
