@@ -39,8 +39,8 @@ function openSaveReminderModal(itemType, itemId) {
 
   modal.innerHTML = `
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
-      <h3 style="color: #fff; font-size: 1.2rem; margin: 0;">🔖 Save & Set Deadline Reminder</h3>
-      <button onclick="closeSaveReminderModal()" style="background:none; border:none; color:#fff; font-size:1.5rem; cursor:pointer;">×</button>
+      <h3 style="color: #102A4C; font-size: 1.2rem; margin: 0;">🔖 Save & Set Deadline Reminder</h3>
+      <button onclick="closeSaveReminderModal()" style="background:none; border:none; color:#102A4C; font-size:1.5rem; cursor:pointer;">×</button>
     </div>
     
     <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.2rem;">
@@ -48,16 +48,16 @@ function openSaveReminderModal(itemType, itemId) {
     </p>
 
     <div style="display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1.5rem;">
-      <label style="display:flex; align-items:center; gap:0.6rem; color:#fff; font-size:0.9rem; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:0.6rem; color:#374151; font-size:0.9rem; cursor:pointer;">
         <input type="radio" name="reminder-pref" value="3_days" checked> 🔔 3 days before deadline (Recommended)
       </label>
-      <label style="display:flex; align-items:center; gap:0.6rem; color:#fff; font-size:0.9rem; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:0.6rem; color:#374151; font-size:0.9rem; cursor:pointer;">
         <input type="radio" name="reminder-pref" value="7_days"> 🔔 7 days before deadline
       </label>
-      <label style="display:flex; align-items:center; gap:0.6rem; color:#fff; font-size:0.9rem; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:0.6rem; color:#374151; font-size:0.9rem; cursor:pointer;">
         <input type="radio" name="reminder-pref" value="1_day"> 🔔 1 day before deadline
       </label>
-      <label style="display:flex; align-items:center; gap:0.6rem; color:#fff; font-size:0.9rem; cursor:pointer;">
+      <label style="display:flex; align-items:center; gap:0.6rem; color:#374151; font-size:0.9rem; cursor:pointer;">
         <input type="radio" name="reminder-pref" value="deadline_day"> ⏰ On deadline day
       </label>
       <label style="display:flex; align-items:center; gap:0.6rem; color:var(--text-muted); font-size:0.9rem; cursor:pointer;">

@@ -63,20 +63,20 @@ function renderEligibilityModal(results, queryParams) {
   modal.innerHTML = `
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
       <div>
-        <h2 style="color: #fff; font-size: 1.5rem; margin-bottom: 0.2rem;">
+        <h2 style="color: #102A4C; font-size: 1.5rem; margin-bottom: 0.2rem;">
           🎯 ${t('finderTitle', lang)}
         </h2>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin: 0;">
           Profile: Age ${queryParams.age || 'Any'}, ${queryParams.education}, ${queryParams.state}, ${queryParams.category}
         </p>
       </div>
-      <button onclick="closeEligibilityModal()" style="background:none; border:none; color:#fff; font-size: 1.8rem; cursor:pointer;">×</button>
+      <button onclick="closeEligibilityModal()" style="background:none; border:none; color:#102A4C; font-size: 1.8rem; cursor:pointer;">×</button>
     </div>
 
     ${eligibleItems.length === 0 ? `
       <div style="text-align: center; padding: 2rem 0;">
         <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
-        <h3 style="color: #fff;">No matching opportunities found</h3>
+        <h3 style="color: #102A4C;">No matching opportunities found</h3>
         <p style="color: var(--text-muted);">Try adjusting your qualification or age filter to see more results.</p>
       </div>
     ` : `
@@ -92,7 +92,7 @@ function renderEligibilityModal(results, queryParams) {
                   <span class="card-badge ${isEligible ? 'badge-open' : 'badge-closing'}">
                     ${isEligible ? '✓ ' + t('eligibleStatus', lang) : '⚠ ' + t('likelyStatus', lang)}
                   </span>
-                  <h4 style="color: #fff; margin-top: 0.4rem; font-size: 1.1rem;">${title}</h4>
+                  <h4 style="color: #102A4C; margin-top: 0.4rem; font-size: 1.1rem;">${title}</h4>
                 </div>
                 <span style="font-weight: 800; color: var(--primary-cyan); font-size: 0.9rem;">
                   ${item.matchCount}/4 ${t('matchedCount', lang)}

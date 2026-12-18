@@ -41,7 +41,7 @@
     <div style="display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start;">
       
       <div class="glass-panel" style="padding: 1.5rem; position: sticky; top: 90px;">
-        <h3 style="color: #fff; font-size: 1.1rem; margin-bottom: 1.2rem;">🏛️ Sector Filters</h3>
+        <h3 style="color: #102A4C; font-size: 1.1rem; margin-bottom: 1.2rem;">🏛️ Sector Filters</h3>
         
         <div class="form-group" style="margin-bottom: 1.2rem;">
           <label>Search Scheme</label>
@@ -90,7 +90,7 @@
 
         <div id="schemes-empty" style="display: none; text-align: center; padding: 4rem 0;">
           <div style="font-size: 3.5rem; margin-bottom: 1rem;">🏛️</div>
-          <h3 style="color: #fff; margin-bottom: 0.5rem;">No matching government schemes found</h3>
+          <h3 style="color: #102A4C; margin-bottom: 0.5rem;">No matching government schemes found</h3>
           <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Try adjusting your sector or state filters.</p>
           <button class="btn btn-scheme" onclick="resetSchemeFilters()">View All Schemes</button>
         </div>
@@ -153,7 +153,7 @@
                   <span class="card-badge badge-scheme">🏛️ ${sch.governmentType} Scheme</span>
                   <span style="font-size: 0.8rem; color: var(--scheme-amber); font-weight: 700;">📍 ${sch.stateName}</span>
                 </div>
-                <h3 style="color: #fff; font-size: 1.15rem; margin-bottom: 0.5rem;">${title}</h3>
+                <h3 style="color: #102A4C; font-size: 1.15rem; margin-bottom: 0.5rem;">${title}</h3>
                 <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1rem;">${desc.substring(0, 110)}...</p>
 
                 ${benefits ? `<div style="font-size: 0.85rem; font-weight: 700; color: var(--scheme-amber); margin-bottom: 1rem;">💡 ${benefits}</div>` : ''}

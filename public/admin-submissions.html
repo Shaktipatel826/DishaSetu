@@ -14,7 +14,7 @@
       font-weight: 700;
       text-transform: uppercase;
     }
-    .status-pending { background: rgba(234, 179, 8, 0.2); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.4); }
+    .status-pending { background: rgba(234, 179, 8, 0.2); color: #a16207; border: 1px solid rgba(234, 179, 8, 0.4); }
     .status-under-review { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
     .status-changes-requested { background: rgba(249, 115, 22, 0.2); color: #fb923c; border: 1px solid rgba(249, 115, 22, 0.4); }
     .status-approved { background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
@@ -52,7 +52,7 @@
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
       <div>
         <span class="card-badge badge-closing" style="margin-bottom: 0.4rem;">Admin Control Center</span>
-        <h1 style="color: #fff; font-size: 2rem; font-weight: 800; margin-bottom: 0.2rem;">Student Submissions Review Console</h1>
+        <h1 style="color: #102A4C; font-size: 2rem; font-weight: 800; margin-bottom: 0.2rem;">Student Submissions Review Console</h1>
         <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0;">Verify uploaded documents, test source links, and approve student-submitted opportunities to publish them live.</p>
       </div>
 
@@ -201,13 +201,13 @@
           return `
             <tr style="border-bottom: 1px solid var(--border-light);">
               <td style="padding: 0.8rem;">
-                <strong style="color:#fff;">${sub.title}</strong>
+                <strong style="color:#102A4C;">${sub.title}</strong>
                 <div style="font-size:0.78rem; color:var(--primary-cyan); font-weight:600; margin-top:2px;">${sub.type} (${sub.categoryType})</div>
                 ${sub.organization ? `<div style="font-size:0.75rem; color:var(--text-muted);">Org: ${sub.organization}</div>` : ''}
               </td>
 
               <td style="padding: 0.8rem;">
-                <div style="color:#e2e8f0; font-weight:600;">${studentName}</div>
+                <div style="color:#102A4C; font-weight:600;">${studentName}</div>
                 <div style="font-size:0.75rem; color:var(--text-muted);">${studentEmail}</div>
               </td>
 
